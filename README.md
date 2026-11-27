@@ -108,14 +108,14 @@ git clone https://github.com/Being09/deep-intent-collaboration.git
 安装后通过**主动调用**激活——在 Agent 中输入：
 
 ```
-/deep-intent-collaboration    # 英文名
-/深度意图协作                   # 中文名
+/deep-intent-collaboration-betty    # 英文名
+/深度意图协作-betty                   # 中文名
 ```
 
 ### 一次典型协作的节奏
 
 ```
-你: /深度意图协作 帮我写一个用户通知功能
+你: /深度意图协作-betty 帮我写一个用户通知功能
 
 AI: 先确认你的本质需求 → 划边界 → 定成功标准 → 锚点固化
   ↳ 你回答几个问题（每层一个问题，不淹没你）
@@ -152,7 +152,7 @@ AI: 功能做完 → 发起复盘 → 问你是否记下经验
 
 两个横切机制（审核框架、决策透明化框架）贯穿所有阶段，是本次升级新增的「深度」所在：前者保证选择经得起逻辑推敲，后者保证每个结论都可追溯。
 
-详见 [`skills/deep-intent-collaboration/SKILL.md`](./skills/deep-intent-collaboration/SKILL.md) —— 1100+ 行的完整协作规范。
+详见 [`skills/deep-intent-collaboration-betty/SKILL.md`](./skills/deep-intent-collaboration-betty/SKILL.md) —— 1100+ 行的完整协作规范。
 
 ## 灵感来源
 

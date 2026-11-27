@@ -12,7 +12,7 @@
 //   - AI 只负责语义判断:识别问题、判父子/顺序、判叶子解没解。结构体力活全由工具兜
 //
 // 用法:node explore-tree.js <cmd> [args] --session <会话id> [--title "..."]
-//   数据落点:<cwd>/.deep-intent-collaboration/explore-tree/explore-tree-<会话id>-<标题>.json
+//   数据落点:<cwd>/.deep-intent-collaboration-betty/explore-tree/explore-tree-<会话id>-<标题>.json
 //   会话级:每个会话一棵树,按会话命名;定位只靠 --session(标题仅人类可读)
 
 const fs = require('fs');
@@ -23,11 +23,14 @@ const path = require('path');
 // ────────────────────────────────────────────────────────────────
 
 const CWD = process.cwd();
-const TOP_DIR = path.join(CWD, '.deep-intent-collaboration');
+const TOP_DIR = path.join(CWD, '.deep-intent-collaboration-betty');
 const EXPLORE_DIR = path.join(TOP_DIR, 'explore-tree');
 
 const EXPERIENCE_DIR = path.join(TOP_DIR, 'experience-log');
 const LEGACY_EXPERIENCE_DIR = path.join(CWD, '.experience-log');
+
+// 技能改名前的顶层目录(迁移用)
+const LEGACY_TOP_DIR = path.join(CWD, '.deep-intent-collaboration');
 
 // 旧版单一文件(迁移用);新会话不再使用
 const LEGACY_TREE_FILE = path.join(EXPLORE_DIR, 'tree.json');
@@ -356,9 +359,33 @@ function cmdMigrate() {
   out(result.message);
 }
 
-// 幂等迁移:.experience-log/ → .deep-intent-collaboration/experience-log/
+// 幂等迁移:.deep-intent-collaboration/ → .deep-intent-collaboration-betty/
+// 新目录不存在 → 整体改名;两者都在 → 只搬新目录里缺失的子项,不覆盖
+function migrateLegacyTopDir() {
+  if (!fs.existsSync(LEGACY_TOP_DIR)) return false;
+  if (!fs.existsSync(TOP_DIR)) {
+    fs.renameSync(LEGACY_TOP_DIR, TOP_DIR);
+    return true;
+  }
+  let moved = false;
+  for (const name of fs.readdirSync(LEGACY_TOP_DIR)) {
+    const to = path.join(TOP_DIR, name);
+    if (!fs.existsSync(to)) {
+      fs.renameSync(path.join(LEGACY_TOP_DIR, name), to);
+      moved = true;
+    }
+  }
+  return moved;
+}
+
+// 幂等迁移:.deep-intent-collaboration/ → .deep-intent-collaboration-betty/
+//          以及 .experience-log/ → .deep-intent-collaboration-betty/experience-log/
 // 返回 { migrated: bool, message }
 function ensureMigration(verbose) {
+  const topMoved = migrateLegacyTopDir();
+  const topNote = topMoved
+    ? '已迁移旧数据目录: .deep-intent-collaboration/ → .deep-intent-collaboration-betty/ '
+    : '';
   ensureDir(TOP_DIR);
 
   // target 已存在且非空 → 跳过
@@ -372,7 +399,7 @@ function ensureMigration(verbose) {
     if (nonEmpty) {
       return {
         migrated: false,
-        message: '经验目录已就位(已迁移过),跳过。',
+        message: topNote + '经验目录已就位(已迁移过),跳过。',
       };
     }
   }
@@ -394,13 +421,13 @@ function ensureMigration(verbose) {
     }
     return {
       migrated: true,
-      message: `已迁移 ${entries.length} 个经验条目: .experience-log/ → .deep-intent-collaboration/experience-log/`,
+      message: topNote + `已迁移 ${entries.length} 个经验条目: .experience-log/ → .deep-intent-collaboration-betty/experience-log/`,
     };
   }
 
   return {
     migrated: false,
-    message: '无旧经验目录,无需迁移。',
+    message: topNote ? topNote + '经验条目已随目录迁移。' : '无旧经验目录,无需迁移。',
   };
 }
 
@@ -1022,7 +1049,7 @@ function usage() {
 命令:
   init --session <id> [--title "..."]   建空探索树(首次 add 会自动创建)
   adopt --session <id> [--title "..."]  把旧 tree.json 迁到会话命名文件(幂等)
-  migrate                               幂等迁移旧 .experience-log/ → .deep-intent-collaboration/experience-log/
+  migrate                               幂等迁移旧 .experience-log/ → .deep-intent-collaboration-betty/experience-log/
 
   add <问题> [--type T] [--parent ID] [--after ID] [--options "A|B|C"] --session <id>
                                 添加节点(树不存在则自动建,此时可带 --title 命名)
