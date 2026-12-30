@@ -148,7 +148,7 @@ dfs(node):
 工具位置：`<skill-dir>/scripts/explore-tree.js`（零依赖单文件）。
 调用：`node <skill-dir>/scripts/explore-tree.js <cmd> [args] --session <会话id> [--title "..."]`（skill-dir = SKILL.md 所在目录）。
 
-**⚠ `--session <会话id>` 是除 `migrate`/`adopt` 外所有命令的必填参数**（会话 id 形如 `sess_xxx`，AI 从自身会话上下文取）。探索树会话级——每会话一棵文件（`explore-tree-<会话id>-<标题>.json`），不带 `--session` 会报错。`--title` 仅首次命名用（可省，自动从 ZCode 取/退化）；定位只靠 `--session`，标题变了不影响定位，后续调用零 `--title`。
+**`--session <会话id>` 是除 `migrate`/`adopt` 外所有命令的必填参数**（会话 id 形如 `sess_xxx`，AI 从自身会话上下文取）。探索树会话级——每会话一棵文件（`explore-tree-<会话id>-<标题>.json`），不带 `--session` 会报错。`--title` 仅首次命名用（可省，自动从 ZCode 取/退化）；定位只靠 `--session`，标题变了不影响定位，后续调用零 `--title`。
 
 ### 迁移 / 维护类
 
